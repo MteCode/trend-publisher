@@ -8,6 +8,5 @@ __pycache__/
 build/
 dist/
 data/*
-!data/.gitkeep
 vendor/
 .DS_Store
