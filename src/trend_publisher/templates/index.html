@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}总览 · Trend Publisher{% endblock %}
+{% block content %}
+<section class="hero">
+  <div><p class="eyebrow">NEWS → DRAFT → REVIEW → PUBLISH</p><h1>把热点变成可审核的内容</h1><p>聚合 NewsNow 与 RSS/RSSHub，由 AI 分平台整理，生成图片或添加视频，再交给 social-auto-upload 发布。</p></div>
+  <form method="post" action="/collect"><button class="primary" type="submit">立即采集新闻</button></form>
+</section>
+<section class="stats" aria-label="内容统计">
+  <a href="/news"><strong>{{ stats.news }}</strong><span>新闻条目</span></a>
+  <a href="/drafts"><strong>{{ stats.drafts }}</strong><span>全部草稿</span></a>
+  <div><strong>{{ stats.get('approved', 0) }}</strong><span>待发布</span></div>
+  <div><strong>{{ stats.get('published', 0) }}</strong><span>已发布</span></div>
+</section>
+<section class="panel">
+  <div class="section-head"><div><p class="eyebrow">RECENT</p><h2>最近草稿</h2></div><a href="/drafts">查看全部 →</a></div>
+  {% if drafts %}
+  <div class="list">
+    {% for draft in drafts %}<a class="list-row" href="/drafts/{{ draft.id }}"><span class="platform">{{ platform_labels[draft.platform] }}</span><strong>{{ draft.title }}</strong><span class="status {{ draft.status }}">{{ status_labels[draft.status] }}</span></a>{% endfor %}
+  </div>
+  {% else %}<div class="empty">还没有草稿。先采集新闻，再到新闻库选择一条生成。</div>{% endif %}
+</section>
+<section class="setup-grid">
+  <div class="panel"><h2>采集配置</h2><p><code>{{ sources_file }}</code></p><p>NewsNow 使用其公开缓存接口，不强制刷新；RSSHub 路由作为 RSS feed 添加到同一文件。</p></div>
+  <div class="panel"><h2>安全边界</h2><p>定时任务只采集并生成草稿。发布必须填写账号别名、准备素材、人工审核并二次确认。</p></div>
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Trend Publisher{% endblock %}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">潮讯<span>TP</span></a>
+  <nav aria-label="主导航">
+    <a href="/">总览</a>
+    <a href="/news">新闻库</a>
+    <a href="/drafts">草稿与发布</a>
+  </nav>
+</header>
+<main>
+  {% if message %}<div class="notice {{ 'error' if is_error else '' }}" role="status">{{ message }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer>本地运行 · 自动采集与生成 · 人工审核后发布</footer>
+</body>
+</html>

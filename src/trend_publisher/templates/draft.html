@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ draft.title }} · Trend Publisher{% endblock %}
+{% block content %}
+{% set editable = draft.status in ['draft', 'failed', 'approved'] %}
+<div class="detail-head"><div><a href="/drafts">← 返回队列</a><p class="eyebrow">{{ platform_labels[draft.platform] }} / {{ draft.id[:10] }}</p><h1>{{ draft.title }}</h1></div><span class="status {{ draft.status }}">{{ status_labels[draft.status] }}</span></div>
+{% if draft.last_error %}<div class="notice error"><strong>处理信息</strong><br>{{ draft.last_error }}</div>{% endif %}
+<div class="detail-grid">
+<section class="panel">
+  <h2>平台文案</h2>
+  <form method="post" action="/drafts/{{ draft.id }}/content" class="editor">
+    <label>标题<input name="title" value="{{ draft.title }}" maxlength="{{ 20 if draft.platform == 'xiaohongshu' else 30 }}" required {{ '' if editable else 'disabled' }}></label>
+    <label>正文<textarea name="body" rows="16" maxlength="1000" required {{ '' if editable else 'disabled' }}>{{ draft.body }}</textarea></label>
+    <label>标签（逗号分隔，最多6个）<input name="tags" value="{{ tags }}" {{ '' if editable else 'disabled' }}></label>
+    <label>sau 账号别名<input name="account" value="{{ draft.account }}" placeholder="例如 creator" {{ '' if editable else 'disabled' }}><small>这是 social-auto-upload 登录时使用的本地别名，不是密码。</small></label>
+    {% if editable %}<button class="secondary" type="submit">保存修改</button>{% endif %}
+  </form>
+</section>
+<aside>
+  <section class="panel source-box"><h2>原始信息</h2><p class="meta">{{ draft.news_source }}</p><h3>{{ draft.news_title }}</h3>{% if draft.news_url %}<a href="{{ draft.news_url }}" target="_blank" rel="noreferrer">打开原文核对 →</a>{% endif %}<p>{{ draft.news_summary[:400] }}</p></section>
+  <section class="panel"><h2>发布检查</h2><ol class="checklist"><li>核对原文与正文事实</li><li>准备图片卡片或一个视频</li><li>填写账号别名并审核</li><li>确认后执行真实发布</li></ol>
+  {% if draft.status in ['draft', 'failed'] %}<form method="post" action="/drafts/{{ draft.id }}/approve"><button class="primary full" type="submit">确认内容并审核</button></form>{% endif %}
+  {% if draft.status in ['approved', 'failed'] %}<form method="post" action="/drafts/{{ draft.id }}/publish" class="publish-box"><label class="confirm"><input type="checkbox" name="confirm" value="yes" required> 我确认发布到 {{ draft.account }}，理解这会操作真实账号</label><button class="danger full" type="submit">立即发布</button></form>{% endif %}
+  </section>
+</aside>
+</div>
+<section class="panel">
+  <div class="section-head"><div><p class="eyebrow">MEDIA</p><h2>发布素材</h2></div>{% if editable %}<form method="post" action="/drafts/{{ draft.id }}/cards"><button class="secondary" type="submit">生成图片卡片（替换素材）</button></form>{% endif %}</div>
+  {% if media %}<div class="media-grid">{% for path in media %}{% set filename = path|basename %}<figure>{% if path|is_image %}<a href="/media/{{ draft.id }}/{{ filename }}" target="_blank"><img src="/media/{{ draft.id }}/{{ filename }}" alt="发布素材 {{ loop.index }}"></a>{% else %}<div class="video-file">视频文件<br><strong>{{ filename }}</strong></div>{% endif %}<figcaption>{{ filename }}</figcaption>{% if editable %}<form method="post" action="/drafts/{{ draft.id }}/media/delete"><input type="hidden" name="path" value="{{ path }}"><button class="link-danger" type="submit">移除</button></form>{% endif %}</figure>{% endfor %}</div>{% else %}<div class="empty">尚未准备素材。可自动生成新闻图片卡片，或上传图片/视频。</div>{% endif %}
+  {% if editable %}<form method="post" action="/drafts/{{ draft.id }}/media" enctype="multipart/form-data" class="upload"><label>上传 JPG/PNG/WebP 图片，或 MP4/MOV 视频（单文件≤100MB）<input type="file" name="files" multiple required accept=".jpg,.jpeg,.png,.webp,.mp4,.mov"></label><button class="secondary" type="submit">上传并加入素材</button></form>{% endif %}
+</section>
+{% if draft.status == 'unknown' %}<section class="panel warning"><h2>需要人工核销</h2><p>系统无法确认平台是否接收了内容。请先到对应创作者后台检查；不要直接重发。</p><div class="actions"><form method="post" action="/drafts/{{ draft.id }}/resolve"><input type="hidden" name="outcome" value="published"><button class="primary" type="submit">后台已看到，标记已发布</button></form><form method="post" action="/drafts/{{ draft.id }}/resolve"><input type="hidden" name="outcome" value="not-published"><button class="danger" type="submit">后台确认没有，允许重试</button></form></div></section>{% endif %}
+{% if attempts %}<section class="panel"><h2>发布记录</h2>{% for attempt in attempts %}<details><summary>#{{ attempt.id }} · {{ attempt.status }} · {{ attempt.started_at }}</summary><pre>{{ attempt.output or '无输出' }}</pre></details>{% endfor %}</section>{% endif %}
+{% endblock %}

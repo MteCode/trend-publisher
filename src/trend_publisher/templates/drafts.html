@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}草稿与发布 · Trend Publisher{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">REVIEW QUEUE</p><h1>草稿与发布</h1><p>编辑、准备素材、审核、发布。修改已审核内容会将其退回待编辑状态。</p></div><a class="button primary" href="/news">从新闻生成</a></div>
+{% if drafts %}<div class="table-wrap panel"><table><thead><tr><th>平台</th><th>标题</th><th>账号</th><th>状态</th><th>更新时间</th></tr></thead><tbody>
+{% for draft in drafts %}<tr><td>{{ platform_labels[draft.platform] }}</td><td><a href="/drafts/{{ draft.id }}">{{ draft.title }}</a><small>源：{{ draft.news_title }}</small></td><td>{{ draft.account or '未设置' }}</td><td><span class="status {{ draft.status }}">{{ status_labels[draft.status] }}</span></td><td>{{ draft.updated_at }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty panel">暂无草稿。</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{
+  "newsnow": {
+    "base_url": "",
+    "sources": ["ithome", "36kr", "zhihu", "weibo", "douyin"]
+  },
+  "feeds": [
+    {
+      "name": "IT之家",
+      "url": "https://www.ithome.com/rss/"
+    }
+  ]
+}

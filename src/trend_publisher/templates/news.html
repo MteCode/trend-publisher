@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}新闻库 · Trend Publisher{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">COLLECTED NEWS</p><h1>新闻库</h1><p>按规范化 URL 和标题指纹去重。摘要只用于生成草稿，事实仍以原文为准。</p></div><form method="post" action="/collect"><button class="primary" type="submit">更新全部源</button></form></div>
+{% if items %}<div class="news-grid">
+{% for item in items %}<article class="news-card">
+  <div class="meta"><span>{{ item.source }}</span><time>{{ item.published_at or item.fetched_at }}</time></div>
+  <h2>{{ item.title }}</h2>
+  <p>{{ item.summary[:220] if item.summary else '该来源只提供标题；生成时不会补造正文事实。' }}</p>
+  <div class="actions">
+    {% if item.url %}<a class="button secondary" href="{{ item.url }}" target="_blank" rel="noreferrer">阅读原文</a>{% endif %}
+    <form method="post" action="/news/{{ item.id }}/generate"><input type="hidden" name="platform" value="xiaohongshu"><button type="submit" class="secondary">生成小红书稿</button></form>
+    <form method="post" action="/news/{{ item.id }}/generate"><input type="hidden" name="platform" value="douyin"><button type="submit" class="secondary">生成抖音稿</button></form>
+  </div>
+</article>{% endfor %}
+</div>{% else %}<div class="empty panel"><h2>新闻库为空</h2><p>点击“更新全部源”。采集源可在 <code>config/sources.json</code> 中修改。</p></div>{% endif %}
+{% endblock %}
